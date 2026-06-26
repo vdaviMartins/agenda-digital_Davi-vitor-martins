@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Minha Agenda Digital</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f2f4f8;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* === DASHBOARD LAYOUT === */
+    .dashboard {
+      display: flex;
+      flex: 1;
+      min-height: calc(100vh - 48px);
+    }
+
+    /* === MENU LATERAL (aside) === */
+    aside {
+      width: 220px;
+      background-color: #1f2937;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      flex-shrink: 0;
+    }
+
+    aside h2 {
+      color: #ffffff;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    aside nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    aside nav a {
+      color: #9ca3af;
+      text-decoration: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    aside nav a:hover,
+    aside nav a.ativo {
+      background-color: #374151;
+      color: #ffffff;
+    }
+
+    /* === CONTEÚDO PRINCIPAL === */
+    .conteudo {
+      flex: 1;
+      padding: 40px;
+      display: none;
+    }
+
+    .conteudo.ativo {
+      display: block;
+    }
+
+    .conteudo h1 {
+      font-size: 1.6rem;
+      color: #111827;
+      margin-bottom: 24px;
+      font-weight: 700;
+    }
+
+    /* === PÁGINA: TAREFAS === */
+    .campo-tarefa {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .campo-tarefa input {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 16px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #ffffff;
+    }
+
+    .campo-tarefa input:focus {
+      border-color: #2563eb;
+    }
+
+    button {
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background-color: #1d4ed8;
+    }
+
+    .contador {
+      font-size: 0.9rem;
+      color: #6b7280;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    /* === LISTA DE TAREFAS === */
+    #lista-tarefas {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #lista-tarefas li {
+      background: #e5e7eb;
+      padding: 14px 18px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      color: #1f2937;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    #lista-tarefas li:hover {
+      background: #d1d5db;
+    }
+
+    #lista-tarefas li.concluida {
+      text-decoration: line-through;
+      opacity: 0.5;
+    }
+
+    /* === PÁGINA: INÍCIO === */
+    .inicio-hero {
+      display: flex;
+      gap: 40px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .inicio-texto {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .inicio-texto h2 {
+      font-size: 1.2rem;
+      color: #111827;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .inicio-texto p {
+      color: #6b7280;
+      font-size: 0.92rem;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .inicio-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .inicio-features li {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .inicio-link {
+      display: inline-block;
+      color: #2563eb;
+      font-size: 0.92rem;
+      text-decoration: none;
+    }
+
+    .inicio-link:hover {
+      text-decoration: underline;
+    }
+
+    .inicio-imagem {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .inicio-imagem img {
+      width: 180px;
+      opacity: 0.85;
+    }
+
+    /* === PÁGINA: CONFIGURAÇÃO === */
+    .config-box {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 480px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+    }
+
+    .config-box label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #374151;
+      font-weight: 600;
+    }
+
+    .config-box input[type="text"] {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    .config-box input[type="text"]:focus {
+      border-color: #2563eb;
+    }
+
+    /* === FOOTER === */
+    footer {
+      background-color: #1f2937;
+      color: #9ca3af;
+      text-align: center;
+      padding: 14px;
+      font-size: 0.85rem;
+    }
+
+    /* === BOTÃO MODO ESCURO === */
+    #btnDarkMode {
+      background: #1f2937;
+      border: none;
+      color: #f9fafb;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    #btnDarkMode:hover {
+      background: #374151;
+    }
+
+    /* === MODO ESCURO === */
+    body.dark {
+      background-color: #111827;
+    }
+
+    body.dark .conteudo h1 {
+      color: #f9fafb;
+    }
+
+    body.dark .campo-tarefa input {
+      background: #1f2937;
+      border-color: #374151;
+      color: #f9fafb;
+    }
+
+    body.dark .campo-tarefa input::placeholder {
+      color: #6b7280;
+    }
+
+    body.dark .contador {
+      color: #9ca3af;
+    }
+
+    body.dark #lista-tarefas li {
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+
+    #btnLimpar {
+      margin-top: 20px;
+      background-color: #dc2626;
+    }
+
+    #btnLimpar:hover {
+      background-color: #b91c1c;
+    }
+
+    body.dark #lista-tarefas li:hover {
+      background: #374151;
+    }
+
+    body.dark .inicio-texto h2 {
+      color: #f9fafb;
+    }
+
+    body.dark .inicio-texto p {
+      color: #9ca3af;
+    }
+
+    body.dark .inicio-features li {
+      background: #1f2937;
+      border-color: #374151;
+      color: #e5e7eb;
+    }
+
+    body.dark .inicio-link {
+      color: #60a5fa;
+    }
+
+    body.dark .config-box {
+      background: #1f2937;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+
+    body.dark .config-box label {
+      color: #d1d5db;
+    }
+
+    body.dark .config-box hr {
+      border-top-color: #374151;
+    }
+
+    body.dark .config-box input[type="text"] {
+      background: #111827;
+      border-color: #374151;
+      color: #f9fafb;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="dashboard">
+
+    <!-- MENU LATERAL -->
+    <aside>
+      <h2>🗓️ Minha Agenda</h2>
+      <nav>
+        <a href="#" class="link-menu ativo" data-pagina="inicio">🏠 Início</a>
+        <a href="#" class="link-menu" data-pagina="tarefas">📋 Tarefas</a>
+        <a href="#" class="link-menu" data-pagina="configuracao">⚙️ Configuração</a>
+      </nav>
+    </aside>
+
+    <!-- CONTEÚDO: INÍCIO -->
+    <section class="conteudo ativo" id="pagina-inicio">
+      <h1 id="nome-exibido">🗓️ Minha Agenda Digital</h1>
+
+      <div class="inicio-hero">
+        <div class="inicio-texto">
+          <h2>Organize suas tarefas de forma inteligente</h2>
+          <p id="subtitulo-exibido">Este aplicativo foi desenvolvido utilizando HTML, CSS e JavaScript. O objetivo é criar uma ferramenta simples para cadastrar, acompanhar e organizar tarefas do dia a dia.</p>
+
+          <ul class="inicio-features">
+            <li>✔ Cadastro de tarefas</li>
+            <li>✔ Interface Dashboard</li>
+            <li>✔ Tema claro e escuro</li>
+            <li>✔ Armazenamento no navegador</li>
+          </ul>
+
+          <a class="inicio-link" href="https://developer.mozilla.org/pt-BR/docs/Learn" target="_blank">🌐 Aprender mais sobre desenvolvimento Web</a>
+
+          <button id="btnIrParaTarefas" style="margin-top:20px;">📋 Ir para Minhas Tarefas</button>
+        </div>
+
+        <div class="inicio-imagem">
+          <img src="https://vejasp.abril.com.br/wp-content/uploads/2016/12/despicable-me-minions-dressed-up-as-pop-culture-characters-2.jpg?quality=70&strip=info&w=340&h=280&crop=1" alt="Desenvolvedor" />
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTEÚDO: TAREFAS -->
+    <section class="conteudo" id="pagina-tarefas">
+      <h1>Minhas tarefas</h1>
+      <div class="campo-tarefa">
+        <input type="text" id="inputTarefa" placeholder="Digite uma tarefa" />
+        <button id="btnAdicionar">🗓️ Adicionar tarefa</button>
+      </div>
+      <p class="contador" id="contador">Total de tarefas: 0</p>
+      <ul id="lista-tarefas"></ul>
+      <button id="btnLimpar">🗑️ Limpar todas as tarefas</button>
+    </section>
+
+    <!-- CONTEÚDO: CONFIGURAÇÃO -->
+    <section class="conteudo" id="pagina-configuracao">
+      <h1>Configurações</h1>
+      <div class="config-box">
+        <label for="inputNome">Seu nome</label>
+        <input type="text" id="inputNome" placeholder="Ex: fulano - 3° DS/2026" />
+
+        <label for="inputSubtitulo">Subtítulo</label>
+        <input type="text" id="inputSubtitulo" placeholder="Ex: Meu primeiro aplicativo web" />
+
+        <button id="btnSalvar">💾 Salvar configurações</button>
+
+        <hr style="border:none; border-top:1px solid #e5e7eb; margin: 20px 0;">
+
+        <label>Aparência</label>
+        <button id="btnDarkMode">🌙 Ativar modo escuro</button>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    Desenvolvido por  Davi Vitor +
+  </footer>
+
+  <script>
+    // === NAVEGAÇÃO ENTRE PÁGINAS ===
+    const links = document.querySelectorAll('.link-menu');
+    const paginas = document.querySelectorAll('.conteudo');
+
+    links.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const alvo = link.dataset.pagina;
+
+        links.forEach(l => l.classList.remove('ativo'));
+        paginas.forEach(p => p.classList.remove('ativo'));
+
+        link.classList.add('ativo');
+        document.getElementById('pagina-' + alvo).classList.add('ativo');
+      });
+    });
+
+    // === TAREFAS ===
+    const inputTarefa = document.getElementById('inputTarefa');
+    const btnAdicionar = document.getElementById('btnAdicionar');
+    const lista = document.getElementById('lista-tarefas');
+    const contador = document.getElementById('contador');
+    const totalExibido = document.querySelector('#total-exibido');
+
+    function atualizarContador() {
+      const total = lista.children.length;
+      contador.textContent = 'Total de tarefas: ' + total;
+      totalExibido.textContent = 'Total de tarefas: ' + total;
+    }
+
+    btnAdicionar.addEventListener('click', () => {
+      let tarefa = String(inputTarefa.value).trim();
+
+      if (tarefa === '') {
+        alert('Digite uma tarefa antes de adicionar!');
+        return;
+      }
+
+      const item = document.createElement('li');
+      item.textContent =  + tarefa;
+
+      item.addEventListener('click', () => {
+        if (item.classList.contains('concluida')) {
+          item.classList.remove('concluida');
+        } else {
+          item.classList.add('concluida');
+        }
+      });
+
+      lista.appendChild(item);
+      inputTarefa.value = '';
+      atualizarContador();
+      inputTarefa.focus();
+    });
+
+    inputTarefa.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') btnAdicionar.click();
+    });
+
+    // === MODO ESCURO ===
+    const btnDarkMode = document.querySelector('#btnDarkMode');
+    btnDarkMode.addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      const escuro = document.body.classList.contains('dark');
+      btnDarkMode.textContent = escuro ? '☀️ Modo claro' : '🌙 Modo escuro';
+    });
+
+    // === CONFIGURAÇÃO ===
+    const btnSalvar = document.querySelector('#btnSalvar');
+    const nomeExibido = document.querySelector('#nome-exibido');
+    const subtituloExibido = document.querySelector('#subtitulo-exibido');
+
+    btnSalvar.addEventListener('click', () => {
+      const nome = document.querySelector('#inputNome').value.trim();
+      const subtitulo = document.querySelector('#inputSubtitulo').value.trim();
+
+      if (nome) nomeExibido.textContent = '🗓️ ' + nome;
+      if (subtitulo) subtituloExibido.textContent = subtitulo;
+
+      alert('Configurações salvas!');
+    });
+    // === LIMPAR TAREFAS ===
+    const btnLimpar = document.querySelector('#btnLimpar');
+    btnLimpar.addEventListener('click', () => {
+      if (lista.children.length === 0) return;
+      if (confirm('Tem certeza que deseja apagar todas as tarefas?')) {
+        lista.innerHTML = '';
+        atualizarContador();
+      }
+    });
+    // === BOTÃO IR PARA TAREFAS ===
+    document.querySelector('#btnIrParaTarefas').addEventListener('click', () => {
+      links.forEach(l => l.classList.remove('ativo'));
+      paginas.forEach(p => p.classList.remove('ativo'));
+      document.querySelector('[data-pagina="tarefas"]').classList.add('ativo');
+      document.getElementById('pagina-tarefas').classList.add('ativo');
+      inputTarefa.focus();
+    });
+  </script>
+
+</body>
+</html>
